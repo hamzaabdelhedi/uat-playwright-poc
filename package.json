@@ -1,0 +1,25 @@
+{
+  "name": "uat-framework",
+  "version": "1.0.0",
+  "description": "UAT framework based on Playwright, Cucumber and Gherkin",
+  "scripts": {
+    "test": "cucumber-js",
+    "test:chrome": "BROWSER=chrome cucumber-js",
+    "test:firefox": "BROWSER=firefox cucumber-js",
+    "test:edge": "BROWSER=edge cucumber-js",
+    "test:docker": "DOCKERIZED=true cucumber-js",
+    "report": "node scripts/generate-report.js"
+  },
+  "dependencies": {
+    "@cucumber/cucumber": "^10.3.1",
+    "@playwright/test": "^1.42.1",
+    "playwright": "^1.42.1",
+    "playwright-core": "^1.42.1",
+    "dotenv": "^16.4.5",
+    "allure-cucumberjs": "^2.15.1",
+    "allure-commandline": "^2.15.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.28"
+  }
+}

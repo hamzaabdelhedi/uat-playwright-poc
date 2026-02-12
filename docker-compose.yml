@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  # ── Browserless Chrome (supports CDP/WebSocket connections) ─────────────────
+  chrome:
+    image: browserless/chrome:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - MAX_CONCURRENT_SESSIONS=5
+      - MAX_QUEUE_LENGTH=10
+      - PREBOOT_CHROME=true
+      - CONNECTION_TIMEOUT=60000
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/pressure"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # ── UAT test runner ─────────────────────────────────────────────────────────
+  uat-tests:
+    image: node:20-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+      - /app/node_modules
+    depends_on:
+      chrome:
+        condition: service_healthy
+    environment:
+      - BROWSER=chrome
+      - DOCKERIZED=true
+      - DOCKER_WS_ENDPOINT=ws://chrome:3000
+      - HOMEPAGE_URL=${HOMEPAGE_URL:-http://host.docker.internal:3000}
+      - HEADLESS=true
+    command: >
+      sh -c "npm install && node run-tests.js --browser chrome --dockerized --homepage $$HOMEPAGE_URL"
+    # Uncomment to mount reports out of the container
+    # volumes:
+    #   - ./reports:/app/reports
